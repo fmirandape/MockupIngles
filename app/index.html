@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Exam Practice — TOEFL & APTIS B1</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============================================================
+     SCREEN 1: HOME
+     ============================================================ -->
+<div id="screen-home" class="screen active">
+  <div class="app-header">
+    <div class="header-inner">
+      <div class="app-logo">English<span>Practice</span></div>
+      <div>
+        <span class="badge badge-b1">B1 Level</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>English Exam Practice</h1>
+    <p>Prepárate para el TOEFL iBT o APTIS con tests dinámicos y resultados detallados</p>
+  </div>
+
+  <div class="container">
+    <div class="exam-cards">
+      <div class="exam-card toefl" onclick="App.selectExam('toefl')">
+        <div class="exam-card-icon">🎓</div>
+        <h2>TOEFL iBT</h2>
+        <p>Test of English as a Foreign Language — formato universitario</p>
+        <ul style="text-align:left; font-size:13px; color:#666; margin-top:12px; list-style:none; display:flex; flex-direction:column; gap:4px;">
+          <li>📖 Reading</li>
+          <li>🎧 Listening</li>
+          <li>📝 Grammar</li>
+          <li>✍️ Writing</li>
+        </ul>
+        <div class="exam-card-btn" style="background:var(--toefl-primary)">Empezar TOEFL →</div>
+      </div>
+
+      <div class="exam-card aptis" onclick="App.selectExam('aptis')">
+        <div class="exam-card-icon">🌍</div>
+        <h2>APTIS</h2>
+        <p>Cambridge / British Council — formato profesional y laboral</p>
+        <ul style="text-align:left; font-size:13px; color:#666; margin-top:12px; list-style:none; display:flex; flex-direction:column; gap:4px;">
+          <li>📖 Reading</li>
+          <li>🎧 Listening</li>
+          <li>📐 Grammar &amp; Vocabulary</li>
+          <li>✍️ Writing</li>
+        </ul>
+        <div class="exam-card-btn" style="background:var(--aptis-primary)">Empezar APTIS →</div>
+      </div>
+    </div>
+
+    <div class="stats-bar" id="home-stats">
+      <div class="stat-item">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">Tests Completados</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="stat-avg">—</div>
+        <div class="stat-label">Promedio</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="stat-pass">0</div>
+        <div class="stat-label">Aprobados (≥60%)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 2: DASHBOARD (per exam)
+     ============================================================ -->
+<div id="screen-dashboard" class="screen">
+  <div class="app-header">
+    <div class="header-inner">
+      <button class="btn btn-outline btn-sm" onclick="App.goHome()">← Inicio</button>
+      <div id="dash-exam-badge"></div>
+      <button class="btn btn-outline btn-sm" onclick="App.showHistory()">📊 Historial</button>
+    </div>
+  </div>
+
+  <div class="dash-header">
+    <h1 id="dash-title"></h1>
+    <p class="sub" id="dash-subtitle"></p>
+  </div>
+
+  <div class="section-grid" id="section-grid"></div>
+
+  <div class="dash-actions">
+    <button class="btn btn-outline" onclick="App.showHistory()">📊 Ver Historial</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 3: TEST INTRO
+     ============================================================ -->
+<div id="screen-intro" class="screen">
+  <div class="app-header">
+    <div class="header-inner">
+      <button class="btn btn-outline btn-sm" onclick="App.showDashboard()">← Atrás</button>
+      <div id="intro-exam-badge"></div>
+      <div></div>
+    </div>
+  </div>
+
+  <div class="intro-wrap">
+    <div class="intro-card">
+      <div class="intro-icon" id="intro-icon"></div>
+      <div id="intro-version-badge" class="version-badge"></div>
+      <h2 id="intro-title"></h2>
+      <p class="intro-sub" id="intro-subtitle"></p>
+
+      <div class="intro-meta">
+        <div class="intro-meta-item">
+          <div class="meta-val" id="intro-q-count"></div>
+          <div class="meta-key">Preguntas</div>
+        </div>
+        <div class="intro-meta-item">
+          <div class="meta-val" id="intro-time"></div>
+          <div class="meta-key">Tiempo</div>
+        </div>
+        <div class="intro-meta-item">
+          <div class="meta-val">60%</div>
+          <div class="meta-key">Mín. B1</div>
+        </div>
+      </div>
+
+      <button id="intro-start-btn" class="btn" style="width:100%; justify-content:center; font-size:16px; padding:16px;" onclick="App.startTest()">
+        Comenzar Test ▶
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 4: TEST
+     ============================================================ -->
+<div id="screen-test" class="screen">
+  <div class="test-header">
+    <div class="test-header-inner">
+      <span class="test-title" id="test-header-label"></span>
+      <div class="test-progress-bar"><div class="test-progress-fill" id="test-progress-fill"></div></div>
+      <span class="test-counter" id="test-counter"></span>
+    </div>
+  </div>
+
+  <!-- Dynamic content injected by app.js -->
+  <div id="test-content"></div>
+
+  <div class="test-nav">
+    <div class="test-nav-inner">
+      <button class="btn btn-outline" id="test-btn-prev" onclick="App.prevQuestion()">← Anterior</button>
+      <div style="font-size:13px; color:var(--text-muted)" id="test-nav-info"></div>
+      <button class="btn" id="test-btn-next" onclick="App.nextOrFinish()">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 5: RESULTS
+     ============================================================ -->
+<div id="screen-results" class="screen">
+  <div class="results-header">
+    <div class="score-circle-wrap">
+      <div class="score-circle" id="score-circle">
+        <span class="score-percent" id="score-percent"></span>
+        <span class="score-label">Score</span>
+      </div>
+    </div>
+    <h2 class="results-title" id="results-title"></h2>
+    <p class="results-subtitle" id="results-subtitle"></p>
+    <div class="pass-pill" id="results-pass-pill"></div>
+  </div>
+
+  <div class="results-body">
+    <div class="results-section">
+      <h3>Resumen</h3>
+      <div id="results-summary"></div>
+    </div>
+    <div class="results-section">
+      <h3>Revisión de Respuestas</h3>
+      <div id="results-review"></div>
+    </div>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:24px;">
+      <button class="btn btn-outline" onclick="App.showDashboard()">← Volver al menú</button>
+      <button class="btn" id="results-retry-btn" onclick="App.retrySection()">🔄 Nuevo Test (otra versión)</button>
+      <button class="btn btn-outline" onclick="App.showHistory()">📊 Historial</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 6: HISTORY
+     ============================================================ -->
+<div id="screen-history" class="screen">
+  <div class="app-header">
+    <div class="header-inner">
+      <button class="btn btn-outline btn-sm" onclick="App.goBack()">← Atrás</button>
+      <span style="font-weight:700">📊 Historial de Tests</span>
+      <button class="btn btn-sm" style="background:#FFEBEE; color:var(--fail-color);" onclick="App.clearHistory()">🗑 Borrar</button>
+    </div>
+  </div>
+  <div class="history-body">
+    <div id="history-content"></div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

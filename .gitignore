@@ -1,0 +1,24 @@
+# PDFs y material de estudio (archivos grandes)
+*.pdf
+PDF´S extras/
+
+# Audios (archivos grandes)
+*.mp3
+*.mp4
+*.wav
+*.ogg
+AUDIOS/
+Audios para navegador/
+
+# Carpetas de libros (solo material de referencia)
+500 palabras, frases y modismos para el TOEFL ¡BT/
+Barron practice ejercicios for the TOEFL (7th edicion)/
+Official Guide to the  TOEFL ¡BT Test 6 th Edition/
+Vocabulary and Grammar for the TOEFL/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
