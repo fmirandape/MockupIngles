@@ -4,13 +4,13 @@
     {
       "name": "App (Python HTTP Server)",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8080", "--directory", "app"],
+      "runtimeArgs": ["-m", "http.server", "8080"],
       "port": 8080
     },
     {
       "name": "App (npx serve)",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["serve", "app", "-p", "8080", "--no-clipboard"],
+      "runtimeArgs": ["serve", ".", "-p", "8080", "--no-clipboard"],
       "port": 8080
     }
   ]
