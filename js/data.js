@@ -709,3 +709,8 @@ Policymakers are grappling with how to regulate AI effectively without stifling 
     }
   ]
 };
+
+// ── Browser / Node dual export ────────────────────────────
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { TOEFL, APTIS };
+}

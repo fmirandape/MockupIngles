@@ -44,15 +44,7 @@ const App = (() => {
     localStorage.setItem('examHistory', JSON.stringify(h));
   }
 
-  function getVersionKey(exam, section) { return `lastVersion_${exam}_${section}`; }
-
-  function nextVersion(exam, section) {
-    const key = getVersionKey(exam, section);
-    const last = parseInt(localStorage.getItem(key) || '0');
-    const next = (last % 3) + 1;
-    localStorage.setItem(key, String(next));
-    return next;
-  }
+  // getVersionKey, nextVersion delegated to utils.js (loaded before app.js)
 
   function getExamData(exam, section) {
     if (exam === 'toefl') return TOEFL[section];
@@ -81,22 +73,7 @@ const App = (() => {
     }
   };
 
-  function questionCount(exam, section, data) {
-    if (section === 'grammar') {
-      if (exam === 'toefl') return data.questions.length;
-      return data.grammarQuestions.length + data.vocabQuestions.length;
-    }
-    if (section === 'reading') {
-      if (exam === 'toefl') return data.questions.length;
-      return data.part1.questions.length + data.part2.answers.length + data.part3.questions.length;
-    }
-    if (section === 'listening') return data.questions.length;
-    if (section === 'writing') {
-      if (exam === 'toefl') return 2;
-      return data.tasks.length;
-    }
-    return 0;
-  }
+  // questionCount delegated to utils.js
 
   // ── Update home stats ─────────────────────────────────────
   function updateHomeStats() {
@@ -480,9 +457,7 @@ const App = (() => {
     updateNavButtons(currentQ, total, 'Writing');
   }
 
-  function countWords(text) {
-    return text.trim() ? text.trim().split(/\s+/).length : 0;
-  }
+  // countWords delegated to utils.js
 
   function saveWriting(key, text) {
     state.writingResponses[key] = text;
@@ -585,119 +560,11 @@ const App = (() => {
   // ── FINISH & SCORE ────────────────────────────────────────
   function finishTest() {
     const { exam, section, testData, answers, gapAnswers, matchAnswers, writingResponses } = state;
-    const isToefl = exam === 'toefl';
     const elapsed = Math.round((Date.now() - state.startTime) / 60000);
 
-    let correct = 0, total = 0;
-    const reviewItems = [];
+    const { correct, total, score, passed, reviewItems } =
+      calculateScore(section, exam, testData, answers, gapAnswers, matchAnswers, writingResponses);
 
-    // ─ Calculate scores per section type ─
-    if (section === 'reading' && isToefl) {
-      testData.questions.forEach((q, i) => {
-        total++;
-        const userAns = answers[i];
-        const isCorrect = userAns === q.correct;
-        if (isCorrect) correct++;
-        reviewItems.push({
-          type: 'mc', question: q.q, userAns, correctAns: q.correct,
-          options: q.options, explanation: q.explanation, isCorrect
-        });
-      });
-
-    } else if (section === 'reading' && !isToefl) {
-      // Part 1: matching
-      testData.part1.questions.forEach((q, i) => {
-        total++;
-        const userVal = matchAnswers[i] || '';
-        const correctVal = testData.part1.texts[q.correct].id;
-        const isCorrect = userVal === correctVal;
-        if (isCorrect) correct++;
-        reviewItems.push({
-          type: 'match', question: q.q, userAns: userVal, correctAns: correctVal,
-          explanation: q.explanation, isCorrect
-        });
-      });
-      // Part 2: gap fill
-      testData.part2.answers.forEach((a, i) => {
-        total++;
-        const userVal = gapAnswers[i] || '';
-        const correctVal = testData.part2.wordBank[a.correct];
-        const isCorrect = userVal === correctVal;
-        if (isCorrect) correct++;
-        reviewItems.push({
-          type: 'gap', question: `Gap [${i}] en el texto`, userAns: userVal,
-          correctAns: correctVal, explanation: a.explanation, isCorrect
-        });
-      });
-      // Part 3: comprehension
-      testData.part3.questions.forEach((q, i) => {
-        total++;
-        const qIdx = `p3_${i}`;
-        const userAns = answers[qIdx];
-        const isCorrect = userAns === q.correct;
-        if (isCorrect) correct++;
-        reviewItems.push({
-          type: 'mc', question: q.q, userAns, correctAns: q.correct,
-          options: q.options, explanation: q.explanation, isCorrect
-        });
-      });
-
-    } else if (section === 'grammar' && isToefl) {
-      testData.questions.forEach((q, i) => {
-        total++;
-        const isCorrect = answers[i] === q.correct;
-        if (isCorrect) correct++;
-        reviewItems.push({
-          type: 'mc', question: q.q, userAns: answers[i], correctAns: q.correct,
-          options: q.options, explanation: q.explanation, isCorrect
-        });
-      });
-
-    } else if (section === 'grammar' && !isToefl) {
-      const all = [...testData.grammarQuestions, ...testData.vocabQuestions];
-      all.forEach((q, i) => {
-        total++;
-        const isCorrect = answers[i] === q.correct;
-        if (isCorrect) correct++;
-        reviewItems.push({
-          type: 'mc', question: q.q, userAns: answers[i], correctAns: q.correct,
-          options: q.options, explanation: q.explanation, isCorrect
-        });
-      });
-
-    } else if (section === 'listening') {
-      testData.questions.forEach((q, i) => {
-        total++;
-        const isCorrect = answers[i] === q.correct;
-        if (isCorrect) correct++;
-        reviewItems.push({
-          type: 'mc', question: q.q, userAns: answers[i], correctAns: q.correct,
-          options: q.options, explanation: q.explanation, isCorrect
-        });
-      });
-
-    } else if (section === 'writing') {
-      const tasks = isToefl ? [testData.task1, testData.task2] : testData.tasks;
-      tasks.forEach((t, i) => {
-        const key = `task_${i}`;
-        const text = writingResponses[key] || '';
-        const words = countWords(text);
-        reviewItems.push({
-          type: 'writing',
-          taskLabel: isToefl ? (t.type || `Tarea ${i + 1}`) : (t.part || `Tarea ${i + 1}`),
-          prompt: t.prompt,
-          userText: text,
-          wordCount: words,
-          rubric: t.rubric || []
-        });
-      });
-    }
-
-    // Score
-    const score = total > 0 ? Math.round((correct / total) * 100) : null;
-    const passed = score !== null ? score >= 60 : null;
-
-    // Save to history
     saveToHistory({
       exam, section, version: state.version, score,
       correct, total, elapsed, passed
